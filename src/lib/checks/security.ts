@@ -61,9 +61,23 @@ export function analyzeSecurity(pageData: PageData): CheckResult[] {
     checks.push({ name: 'Permissions-Policy', status: 'warning', message: 'No Permissions-Policy header found.', tip: 'Add a Permissions-Policy header to restrict browser features (camera, microphone, geolocation) for better security posture.', category: CAT, weight: 2, score: 0 });
   }
 
-  // ── Mixed content check ──
-  // Already covered by HTTPS check, but we can look at the HTML for http:// references
-  // (Note: This is a lightweight heuristic since we're analyzing static HTML)
+  // ── Mixed content detection ──
+  if (pageData.isHttps && pageData.html) {
+    const mixedPatterns = [
+      /<(?:script|img|iframe|video|audio|source|embed|object)\s[^>]*src=["']http:\/\//i,
+      /<link\s[^>]*href=["']http:\/\/[^"']*\.(?:css|js|woff|woff2|ttf|eot)/i,
+      /url\(["']?http:\/\//i,
+      /<form\s[^>]*action=["']http:\/\//i,
+    ];
+
+    const hasMixed = mixedPatterns.some(p => p.test(pageData.html));
+
+    if (hasMixed) {
+      checks.push({ name: 'Mixed Content', status: 'fail', message: 'HTTPS page loads resources over insecure HTTP.', tip: 'All resources (scripts, styles, images, fonts) must use HTTPS. Mixed content is blocked by modern browsers and hurts both security and SEO rankings.', category: CAT, weight: 5, score: 0 });
+    } else {
+      checks.push({ name: 'Mixed Content', status: 'pass', message: 'No mixed content detected — all resources use HTTPS.', category: CAT, weight: 5, score: 5 });
+    }
+  }
 
   return checks;
 }

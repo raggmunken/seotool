@@ -1,7 +1,25 @@
 import axios from 'axios';
 import type { PageData } from './types';
 
-export async function fetchPage(url: string): Promise<PageData> {
+async function fetchText(url: string): Promise<string | undefined> {
+  try {
+    const res = await axios.get(url, {
+      timeout: 5000,
+      maxRedirects: 3,
+      responseType: 'text',
+      validateStatus: (s) => s === 200,
+      headers: {
+        'User-Agent':
+          'Mozilla/5.0 (compatible; SEOAnalyzer/1.0; +https://seotool.app)',
+      },
+    });
+    return typeof res.data === 'string' ? res.data : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+export async function fetchPage(url: string, keyword?: string): Promise<PageData> {
   let normalizedUrl = url.trim();
   if (!/^https?:\/\//i.test(normalizedUrl)) {
     normalizedUrl = 'https://' + normalizedUrl;
@@ -24,7 +42,9 @@ export async function fetchPage(url: string): Promise<PageData> {
   });
 
   const responseTime = Date.now() - start;
-  const isHttps = new URL(normalizedUrl).protocol === 'https:';
+  const parsedUrl = new URL(normalizedUrl);
+  const isHttps = parsedUrl.protocol === 'https:';
+  const origin = parsedUrl.origin;
 
   const headers: Record<string, string> = {};
   for (const [key, value] of Object.entries(response.headers)) {
@@ -32,6 +52,13 @@ export async function fetchPage(url: string): Promise<PageData> {
       headers[key] = value;
     }
   }
+
+  // Fetch auxiliary files in parallel
+  const [robotsTxt, sitemapRes, llmsTxt] = await Promise.all([
+    fetchText(`${origin}/robots.txt`),
+    fetchText(`${origin}/sitemap.xml`),
+    fetchText(`${origin}/llms.txt`),
+  ]);
 
   return {
     url: normalizedUrl,
@@ -43,5 +70,9 @@ export async function fetchPage(url: string): Promise<PageData> {
     responseTime,
     headers,
     isHttps,
+    keyword: keyword || undefined,
+    robotsTxt,
+    sitemapExists: sitemapRes !== undefined && sitemapRes.includes('<urlset'),
+    llmsTxt,
   };
 }

@@ -116,5 +116,74 @@ export function analyzeTechnical($: CheerioAPI, pageData: PageData): CheckResult
     checks.push({ name: 'Web App Manifest', status: 'pass', message: 'Web app manifest found (PWA ready).', category: CAT, weight: 1, score: 1 });
   }
 
+  // ── Privacy policy / Terms of Service ──
+  const privacyLink = $('a[href*="privacy"], a[href*="datenschutz"], a[href*="gdpr"]');
+  const termsLink = $('a[href*="terms"], a[href*="tos"], a[href*="conditions"], a[href*="legal"]');
+  const contactLink = $('a[href*="contact"], a[href*="kontakt"], a[href*="support"]');
+
+  const trustPages = [privacyLink.length > 0, termsLink.length > 0, contactLink.length > 0];
+  const trustCount = trustPages.filter(Boolean).length;
+
+  if (trustCount >= 3) {
+    checks.push({ name: 'Trust Pages', status: 'pass', message: 'Privacy policy, terms of service, and contact page links found.', category: CAT, weight: 3, score: 3 });
+  } else if (trustCount >= 1) {
+    const missing: string[] = [];
+    if (!privacyLink.length) missing.push('privacy policy');
+    if (!termsLink.length) missing.push('terms of service');
+    if (!contactLink.length) missing.push('contact page');
+    checks.push({ name: 'Trust Pages', status: 'warning', message: `Missing links to: ${missing.join(', ')}.`, tip: 'Add links to privacy policy, terms of service, and contact page in your footer. These are E-E-A-T trust signals evaluated by Google and required by GDPR/CCPA.', category: CAT, weight: 3, score: 1 });
+  } else {
+    checks.push({ name: 'Trust Pages', status: 'warning', message: 'No privacy, terms, or contact page links found.', tip: 'Add footer links to privacy policy, terms of service, and a contact page. Google Quality Raters look for these as trust signals.', category: CAT, weight: 3, score: 0 });
+  }
+
+  // ── Google Analytics / Tag Manager detection ──
+  const gaScript = $('script[src*="googletagmanager.com"], script[src*="google-analytics.com"], script[src*="gtag/js"]');
+  const gaInline = $('script').filter((_, el) => {
+    const text = $(el).html() || '';
+    return text.includes('gtag(') || text.includes('GoogleAnalyticsObject') || text.includes('ga(') || text.includes('GTM-');
+  });
+
+  if (gaScript.length > 0 || gaInline.length > 0) {
+    const hasGTM = $('script[src*="googletagmanager.com"]').length > 0 || (gaInline.filter((_, el) => ($(el).html() || '').includes('GTM-')).length > 0);
+    checks.push({ name: 'Analytics', status: 'pass', message: `${hasGTM ? 'Google Tag Manager' : 'Google Analytics'} detected.`, category: CAT, weight: 2, score: 2 });
+  } else {
+    checks.push({ name: 'Analytics', status: 'warning', message: 'No Google Analytics or Tag Manager detected.', tip: 'Install Google Analytics or Tag Manager to track traffic and user behavior. Data-driven insights are essential for SEO improvement.', category: CAT, weight: 2, score: 0 });
+  }
+
+  // ── Trailing slash consistency ──
+  try {
+    const urlObj = new URL(pageData.url);
+    const path = urlObj.pathname;
+    if (path !== '/' && path.length > 1) {
+      const hasTrailingSlash = path.endsWith('/');
+      const internalLinks = $('a[href]');
+      let inconsistentSlash = 0;
+      internalLinks.each((_, el) => {
+        const href = $(el).attr('href') || '';
+        if (href.startsWith('/') && href.length > 1 && !href.startsWith('//')) {
+          const linkHasSlash = href.split('?')[0].split('#')[0].endsWith('/');
+          if (linkHasSlash !== hasTrailingSlash) inconsistentSlash++;
+        }
+      });
+      if (inconsistentSlash > 3) {
+        checks.push({ name: 'Trailing Slash Consistency', status: 'warning', message: `${inconsistentSlash} internal links have inconsistent trailing slashes.`, tip: 'Pick one style (with or without trailing slash) and be consistent. Inconsistency creates duplicate content issues. Use canonical URLs and redirects.', category: CAT, weight: 2, score: 0 });
+      } else {
+        checks.push({ name: 'Trailing Slash Consistency', status: 'pass', message: 'Internal links use consistent trailing slash style.', category: CAT, weight: 2, score: 2 });
+      }
+    }
+  } catch {
+    // skip if URL parsing fails
+  }
+
+  // ── Cookie consent / GDPR banner ──
+  const cookieConsent = $('[class*="cookie"], [id*="cookie"], [class*="consent"], [id*="consent"], [class*="gdpr"], [id*="gdpr"], [class*="privacy-banner"], [id*="privacy-banner"]');
+  const cookieScript = $('script[src*="cookiebot"], script[src*="onetrust"], script[src*="cookieconsent"], script[src*="trustarc"], script[src*="iubenda"], script[src*="termly"]');
+
+  if (cookieConsent.length > 0 || cookieScript.length > 0) {
+    checks.push({ name: 'Cookie Consent', status: 'pass', message: 'Cookie consent / GDPR banner detected.', category: CAT, weight: 2, score: 2 });
+  } else {
+    checks.push({ name: 'Cookie Consent', status: 'warning', message: 'No cookie consent banner detected.', tip: 'If your site uses cookies or tracking, add a GDPR/CCPA-compliant consent banner. Required by law in EU/California and signals trustworthiness.', category: CAT, weight: 2, score: 0 });
+  }
+
   return checks;
 }

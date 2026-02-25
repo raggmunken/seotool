@@ -1,5 +1,6 @@
 export interface SeoAnalysisResult {
   url: string;
+  keyword?: string;
   fetchedAt: string;
   overallScore: number;
   grade: string;
@@ -33,4 +34,8 @@ export interface PageData {
   responseTime: number;
   headers: Record<string, string>;
   isHttps: boolean;
+  keyword?: string;
+  robotsTxt?: string;
+  sitemapExists?: boolean;
+  llmsTxt?: string;
 }

@@ -8,6 +8,7 @@ import EmailGate from '@/components/EmailGate';
 
 export default function Home() {
   const [url, setUrl] = useState('');
+  const [keyword, setKeyword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [result, setResult] = useState<SeoAnalysisResult | null>(null);
@@ -26,7 +27,7 @@ export default function Home() {
       const res = await fetch('/api/analyze', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url: url.trim() }),
+        body: JSON.stringify({ url: url.trim(), keyword: keyword.trim() || undefined }),
       });
 
       const data = await res.json();
@@ -114,6 +115,21 @@ export default function Home() {
               )}
             </button>
           </div>
+          <div className="mt-3 relative">
+            <div className="absolute left-4 top-1/2 -translate-y-1/2">
+              <svg className="w-4 h-4 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+            </div>
+            <input
+              type="text"
+              value={keyword}
+              onChange={(e) => setKeyword(e.target.value)}
+              placeholder="Target keyword (optional, e.g., best running shoes)"
+              className="w-full pl-11 pr-4 py-3 bg-slate-800/50 border border-slate-700 rounded-xl text-white placeholder-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
+              disabled={loading}
+            />
+          </div>
         </form>
 
         {error && (
@@ -152,7 +168,7 @@ export default function Home() {
                   </div>
                 </div>
                 <p className="text-gray-500 text-xs mt-3">
-                  Analyzed: {result.url}
+                  Analyzed: {result.url}{result.keyword ? ` | Keyword: "${result.keyword}"` : ''}
                 </p>
               </div>
             </div>
@@ -241,8 +257,8 @@ export default function Home() {
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
               </div>
-              <h3 className="text-white font-semibold mb-2">100+ SEO Checks</h3>
-              <p className="text-gray-400 text-sm">12 categories covering Google, Bing, and AI search engine ranking factors.</p>
+              <h3 className="text-white font-semibold mb-2">130+ SEO Checks</h3>
+              <p className="text-gray-400 text-sm">14 categories covering Google, Bing, and AI search engine ranking factors.</p>
             </div>
             <div className="bg-slate-800/30 border border-slate-700 rounded-xl p-6 text-center">
               <div className="w-12 h-12 bg-blue-500/20 rounded-xl flex items-center justify-center mx-auto mb-4">
@@ -272,14 +288,16 @@ export default function Home() {
                 { name: 'Meta Tags', desc: 'Title, description, viewport, robots, X-Robots-Tag, charset' },
                 { name: 'Headings & Structure', desc: 'H1-H6 hierarchy, semantic HTML5, heading density' },
                 { name: 'Content Quality', desc: 'Word count, readability, freshness signals, Q&A format' },
+                { name: 'Keyword Optimization', desc: 'Keyword in title, H1, URL, density, first 100 words, alt text' },
                 { name: 'Schema & Rich Results', desc: 'JSON-LD, Microdata, FAQ/Article/Product schema types' },
-                { name: 'Links', desc: 'Internal, external, anchor text, noopener, link count' },
+                { name: 'Links', desc: 'Internal, external, anchor text, nofollow ratio, link count' },
                 { name: 'Images', desc: 'Alt text, dimensions (CLS), WebP/AVIF, srcset, lazy loading' },
                 { name: 'Social & OG', desc: 'Open Graph, Twitter Cards, OG image dimensions, locale' },
-                { name: 'Technical SEO', desc: 'HTTPS, canonical, TTFB, URL structure, hreflang, compression' },
+                { name: 'Technical SEO', desc: 'HTTPS, canonical, TTFB, trust pages, analytics, cookies' },
+                { name: 'Crawlability & Indexing', desc: 'robots.txt, sitemap, llms.txt, AI crawlers, RSS feeds' },
                 { name: 'Performance', desc: 'DOM size, render-blocking, resource hints, font loading' },
-                { name: 'Security', desc: 'HSTS, CSP, X-Frame-Options, Referrer-Policy headers' },
-                { name: 'Accessibility', desc: 'Skip nav, ARIA, form labels, button labels, video captions' },
+                { name: 'Security', desc: 'HSTS, CSP, mixed content, X-Frame-Options, Referrer-Policy' },
+                { name: 'Accessibility', desc: 'Skip nav, ARIA, form labels, popups, video captions' },
                 { name: 'AI & Search Readiness', desc: 'AI citation signals, E-E-A-T, BLUF, Q&A, multi-modal' },
               ].map((item) => (
                 <div key={item.name} className="bg-slate-800/20 border border-slate-700/50 rounded-lg p-4">

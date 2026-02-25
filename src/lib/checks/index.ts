@@ -10,3 +10,5 @@ export { analyzeSecurity } from './security';
 export { analyzeAccessibility } from './accessibility';
 export { analyzeSchema } from './schema';
 export { analyzeAiReadiness } from './ai-readiness';
+export { analyzeKeyword } from './keyword';
+export { analyzeCrawlability } from './crawlability';

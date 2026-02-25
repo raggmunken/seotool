@@ -13,6 +13,8 @@ import {
   analyzeAccessibility,
   analyzeSchema,
   analyzeAiReadiness,
+  analyzeKeyword,
+  analyzeCrawlability,
 } from './checks';
 
 // ─── Category ordering (controls display order) ────────────────────────
@@ -20,11 +22,13 @@ const CATEGORY_ORDER = [
   'Meta Tags',
   'Headings & Structure',
   'Content Quality',
+  'Keyword Optimization',
   'Schema & Structured Data',
   'Links',
   'Images',
   'Social & Open Graph',
   'Technical SEO',
+  'Crawlability & Indexing',
   'Performance',
   'Security',
   'Accessibility',
@@ -90,11 +94,13 @@ export async function analyzeSeo(pageData: PageData): Promise<SeoAnalysisResult>
     ...analyzeMetaTags($, pageData),
     ...analyzeHeadings($),
     ...analyzeContent($),
+    ...analyzeKeyword($, pageData),
     ...analyzeSchema($),
     ...analyzeLinks($, pageData),
     ...analyzeImages($),
     ...analyzeSocial($),
     ...analyzeTechnical($, pageData),
+    ...analyzeCrawlability($, pageData),
     ...analyzePerformance($, pageData),
     ...analyzeSecurity(pageData),
     ...analyzeAccessibility($),
@@ -109,6 +115,7 @@ export async function analyzeSeo(pageData: PageData): Promise<SeoAnalysisResult>
 
   return {
     url: pageData.url,
+    keyword: pageData.keyword,
     fetchedAt: new Date().toISOString(),
     overallScore,
     grade: calculateGrade(overallScore),

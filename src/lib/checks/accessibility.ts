@@ -117,5 +117,29 @@ export function analyzeAccessibility($: CheerioAPI): CheckResult[] {
     }
   }
 
+  // ── Interstitial / popup detection ──
+  const interstitialSelectors = [
+    '[class*="popup"]', '[id*="popup"]',
+    '[class*="modal"]', '[id*="modal"]',
+    '[class*="overlay"]', '[id*="overlay"]',
+    '[class*="interstitial"]', '[id*="interstitial"]',
+    '[class*="lightbox"]', '[id*="lightbox"]',
+    '[class*="newsletter-popup"]', '[class*="exit-intent"]',
+    '[class*="subscribe-modal"]',
+  ];
+
+  const popupElements = $(interstitialSelectors.join(', ')).filter((_, el) => {
+    const style = $(el).attr('style') || '';
+    const cls = ($(el).attr('class') || '').toLowerCase();
+    const isHidden = style.includes('display: none') || style.includes('display:none') || cls.includes('hidden');
+    return !isHidden;
+  });
+
+  if (popupElements.length > 0) {
+    checks.push({ name: 'Interstitials / Popups', status: 'warning', message: `${popupElements.length} potential popup/interstitial element(s) detected.`, tip: 'Google penalizes intrusive interstitials on mobile since 2017. Avoid full-screen popups that block content. Use small banners or inline CTAs instead.', category: CAT, weight: 3, score: 1 });
+  } else {
+    checks.push({ name: 'Interstitials / Popups', status: 'pass', message: 'No intrusive interstitial elements detected.', category: CAT, weight: 3, score: 3 });
+  }
+
   return checks;
 }

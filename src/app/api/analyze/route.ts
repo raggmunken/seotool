@@ -5,7 +5,7 @@ import { analyzeSeo } from '@/lib/analyzer';
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const { url } = body;
+    const { url, keyword } = body;
 
     if (!url || typeof url !== 'string') {
       return NextResponse.json(
@@ -29,7 +29,8 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const pageData = await fetchPage(normalizedUrl);
+    const kw = typeof keyword === 'string' ? keyword.trim() : undefined;
+    const pageData = await fetchPage(normalizedUrl, kw);
     const result = await analyzeSeo(pageData);
 
     return NextResponse.json(result);

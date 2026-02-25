@@ -110,5 +110,17 @@ export function analyzeLinks($: CheerioAPI, pageData: PageData): CheckResult[] {
     checks.push({ name: 'Link Count', status: 'pass', message: `${totalLinks} total links — reasonable count.`, category: CAT, weight: 3, score: 3 });
   }
 
+  // ── Nofollow ratio ──
+  if (totalLinks > 5) {
+    const nofollowRatio = (nofollowCount / totalLinks) * 100;
+    if (nofollowRatio > 50) {
+      checks.push({ name: 'Nofollow Ratio', status: 'warning', message: `${nofollowRatio.toFixed(0)}% of links are nofollow (${nofollowCount}/${totalLinks}).`, tip: 'An excessive nofollow ratio can limit link equity flow. Only use rel="nofollow" for untrusted or sponsored links, not for all outbound links.', category: CAT, weight: 3, score: 1 });
+    } else if (nofollowCount > 0) {
+      checks.push({ name: 'Nofollow Ratio', status: 'pass', message: `${nofollowCount} nofollow link(s) of ${totalLinks} total (${nofollowRatio.toFixed(0)}%).`, category: CAT, weight: 3, score: 3 });
+    } else {
+      checks.push({ name: 'Nofollow Ratio', status: 'pass', message: 'No nofollow links — all link equity flows naturally.', category: CAT, weight: 3, score: 3 });
+    }
+  }
+
   return checks;
 }
