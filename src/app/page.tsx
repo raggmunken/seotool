@@ -44,9 +44,9 @@ export default function Home() {
     }
   };
 
-  // Show first 2 categories as preview, rest locked behind email
-  const previewCategories = result?.categories.slice(0, 3) || [];
-  const lockedCategories = result?.categories.slice(3) || [];
+  // Show first 4 categories as preview, rest locked behind email
+  const previewCategories = result?.categories.slice(0, 4) || [];
+  const lockedCategories = result?.categories.slice(4) || [];
 
   const failCount = result?.categories.flatMap(c => c.checks).filter(c => c.status === 'fail').length || 0;
   const warnCount = result?.categories.flatMap(c => c.checks).filter(c => c.status === 'warning').length || 0;
@@ -241,8 +241,8 @@ export default function Home() {
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
               </div>
-              <h3 className="text-white font-semibold mb-2">40+ SEO Checks</h3>
-              <p className="text-gray-400 text-sm">Meta tags, headings, images, links, content, performance, social tags, and more.</p>
+              <h3 className="text-white font-semibold mb-2">100+ SEO Checks</h3>
+              <p className="text-gray-400 text-sm">12 categories covering Google, Bing, and AI search engine ranking factors.</p>
             </div>
             <div className="bg-slate-800/30 border border-slate-700 rounded-xl p-6 text-center">
               <div className="w-12 h-12 bg-blue-500/20 rounded-xl flex items-center justify-center mx-auto mb-4">
@@ -269,14 +269,18 @@ export default function Home() {
             <h2 className="text-2xl font-bold text-white text-center mb-8">What We Analyze</h2>
             <div className="grid md:grid-cols-4 gap-4">
               {[
-                { name: 'Meta Tags', desc: 'Title, description, viewport, robots, language' },
-                { name: 'Headings', desc: 'H1-H6 structure and hierarchy' },
-                { name: 'Images', desc: 'Alt attributes, file names, lazy loading' },
-                { name: 'Links', desc: 'Internal, external, anchor text quality' },
-                { name: 'Social & OG', desc: 'Open Graph, Twitter Cards, social sharing' },
-                { name: 'Technical', desc: 'HTTPS, canonical, structured data, status codes' },
-                { name: 'Content', desc: 'Word count, structure, readability signals' },
-                { name: 'Performance', desc: 'HTML size, render-blocking, optimization' },
+                { name: 'Meta Tags', desc: 'Title, description, viewport, robots, X-Robots-Tag, charset' },
+                { name: 'Headings & Structure', desc: 'H1-H6 hierarchy, semantic HTML5, heading density' },
+                { name: 'Content Quality', desc: 'Word count, readability, freshness signals, Q&A format' },
+                { name: 'Schema & Rich Results', desc: 'JSON-LD, Microdata, FAQ/Article/Product schema types' },
+                { name: 'Links', desc: 'Internal, external, anchor text, noopener, link count' },
+                { name: 'Images', desc: 'Alt text, dimensions (CLS), WebP/AVIF, srcset, lazy loading' },
+                { name: 'Social & OG', desc: 'Open Graph, Twitter Cards, OG image dimensions, locale' },
+                { name: 'Technical SEO', desc: 'HTTPS, canonical, TTFB, URL structure, hreflang, compression' },
+                { name: 'Performance', desc: 'DOM size, render-blocking, resource hints, font loading' },
+                { name: 'Security', desc: 'HSTS, CSP, X-Frame-Options, Referrer-Policy headers' },
+                { name: 'Accessibility', desc: 'Skip nav, ARIA, form labels, button labels, video captions' },
+                { name: 'AI & Search Readiness', desc: 'AI citation signals, E-E-A-T, BLUF, Q&A, multi-modal' },
               ].map((item) => (
                 <div key={item.name} className="bg-slate-800/20 border border-slate-700/50 rounded-lg p-4">
                   <h4 className="text-white font-medium text-sm mb-1">{item.name}</h4>
